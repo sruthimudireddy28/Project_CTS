@@ -1,0 +1,118 @@
+<main class="shell">
+  <section class="hero">
+    <div class="hero-copy">
+      <p class="eyebrow">Small .NET + Angular starter</p>
+      <h1>Task Tracker</h1>
+      <p class="hero-text">
+        A compact sample project with an ASP.NET Core API and an Angular frontend for adding,
+        completing, and removing tasks.
+      </p>
+    </div>
+
+    <div class="hero-panel">
+      <div class="stat-card">
+        <span>Total tasks</span>
+        <strong>{{ tasks().length }}</strong>
+      </div>
+      <div class="stat-card accent">
+        <span>Pending</span>
+        <strong>{{ pendingCount() }}</strong>
+      </div>
+      <div class="stat-card">
+        <span>Completed</span>
+        <strong>{{ completedCount() }}</strong>
+      </div>
+      <div class="stat-card mellow">
+        <span>Spotlight category</span>
+        <strong>{{ spotlightCategory() }}</strong>
+      </div>
+    </div>
+  </section>
+
+  <section class="workspace">
+    <div class="workspace-header">
+      <div>
+        <p class="section-label">Build tasks fast</p>
+        <h2>Plan your next small win</h2>
+      </div>
+      <p class="workspace-note">Angular calls the backend through `/api/tasks` using a dev proxy.</p>
+    </div>
+
+    <form class="composer" (ngSubmit)="addTask()">
+      <label class="field">
+        <span>Task title</span>
+        <input
+          type="text"
+          name="title"
+          placeholder="Finish task card interactions"
+          [(ngModel)]="newTaskTitle"
+        />
+      </label>
+
+      <label class="field category-field">
+        <span>Category</span>
+        <select name="category" [(ngModel)]="selectedCategory">
+          <option value="Work">Work</option>
+          <option value="Coding">Coding</option>
+          <option value="Design">Design</option>
+          <option value="Personal">Personal</option>
+        </select>
+      </label>
+
+      <button class="primary-button" type="submit" [disabled]="saving()">
+        {{ saving() ? 'Saving...' : 'Add task' }}
+      </button>
+    </form>
+
+    @if (errorMessage()) {
+      <p class="alert">{{ errorMessage() }}</p>
+    }
+
+    @if (loading()) {
+      <div class="empty-state">
+        <h3>Loading your tasks...</h3>
+        <p>The Angular app is waiting for the ASP.NET Core API.</p>
+      </div>
+    } @else if (visibleTasks().length === 0) {
+      <div class="empty-state">
+        <h3>No tasks yet</h3>
+        <p>Add your first one to see the frontend and backend working together.</p>
+      </div>
+    } @else {
+      <div class="task-grid">
+        @for (task of visibleTasks(); track task.id) {
+          <article class="task-card" [class.completed]="task.completed">
+            <div class="task-head">
+              <div>
+                <p class="task-category">{{ task.category }}</p>
+                <h3>{{ task.title }}</h3>
+              </div>
+              <button
+                class="ghost-button"
+                type="button"
+                (click)="deleteTask(task)"
+                [disabled]="isBusy(task.id)"
+              >
+                Remove
+              </button>
+            </div>
+
+            <div class="task-meta">
+              <span>{{ task.completed ? 'Done' : 'In progress' }}</span>
+              <span>{{ task.createdAtUtc | date: 'mediumDate' }}</span>
+            </div>
+
+            <button
+              class="status-button"
+              type="button"
+              (click)="toggleTask(task)"
+              [disabled]="isBusy(task.id)"
+            >
+              {{ task.completed ? 'Mark as pending' : 'Mark as done' }}
+            </button>
+          </article>
+        }
+      </div>
+    }
+  </section>
+</main>

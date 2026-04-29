@@ -1,0 +1,7 @@
+TaskTracker.Api/bin/
+TaskTracker.Api/obj/
+task-tracker-client/node_modules/
+task-tracker-client/dist/
+task-tracker-client/.angular/
+task-tracker-client/coverage/
+.DS_Store
